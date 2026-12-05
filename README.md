@@ -20,12 +20,12 @@ Stack: Node.js 18+ (Express), PostgreSQL 13+ (3NF, 10 tables incl. the session s
 5. Install, create tables, add sample data, start:
    ```bash
    npm install
-   npm run setup      # creates tables, your admin account and 12 sample products
+   npm run setup      # creates tables, admin/demo accounts and realistic sample products
    npm run dev        # http://localhost:3000
    ```
 6. Press `F5` in VS Code to run with the debugger instead (uses `.vscode/launch.json`).
 
-Sign in with your `ADMIN_EMAIL` to see the **Admin** link. Register a normal account to shop.
+Sign in with your `ADMIN_EMAIL` to see the **Admin** link. The seeded demo shopper is `demo@haat.store` / `DemoShop123`. Register another account to test customer flows, or remove the demo credentials before production.
 
 ## Try the full purchase flow
 
