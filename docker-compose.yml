@@ -1,0 +1,14 @@
+# Optional: run PostgreSQL locally with `docker compose up -d`
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: haat
+      POSTGRES_PASSWORD: haat_dev_password
+      POSTGRES_DB: haat
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - haat_pgdata:/var/lib/postgresql/data
+volumes:
+  haat_pgdata:
