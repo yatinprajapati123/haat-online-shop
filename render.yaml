@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: haat-online-shop
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: haat-db
+          property: connectionString
+      - key: DB_SSL
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        generateValue: true
+      - key: PAYMENT_MODE
+        value: live
+      - key: TRUST_PROXY
+        value: "true"
+      - key: UPI_VPA
+        sync: false
+      - key: UPI_PAYEE_NAME
+        value: Haat
+      - key: QR_TTL_MINUTES
+        value: "10"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: haat-db
+    plan: free

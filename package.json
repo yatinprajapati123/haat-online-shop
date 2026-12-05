@@ -4,7 +4,9 @@
   "description": "Online shop with UPI QR payments, admin panel, inventory and distributor purchase orders (Node.js + PostgreSQL)",
   "main": "src/server.js",
   "private": true,
-  "engines": { "node": ">=18.18" },
+  "engines": {
+    "node": ">=18.18"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
@@ -23,6 +25,6 @@
     "helmet": "^8.0.0",
     "pg": "^8.13.1",
     "qrcode": "^1.5.4",
-    "zod": "^3.24.1"
+    "zod": "^4.6.7"
   }
 }

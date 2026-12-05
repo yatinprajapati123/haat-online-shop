@@ -49,9 +49,14 @@ if (config.paymentMode === 'sandbox') {
   router.post('/:id/simulate-payment', ah(async (req, res) => {
     const orderId = id(req.params.id);
     const { rows: [o] } = await query(
-      `SELECT o.total_amount, p.payment_status FROM orders o JOIN payments p ON p.order_id = o.order_id WHERE o.order_id = $1 AND o.user_id = $2`,
+      `SELECT o.total_amount, o.order_status, p.payment_status, p.expires_at
+         FROM orders o JOIN payments p ON p.order_id = o.order_id
+        WHERE o.order_id = $1 AND o.user_id = $2`,
       [orderId, req.user.user_id]);
     if (!o) throw new HttpError(404, 'Order not found');
+    if (o.order_status !== 'pending') throw new HttpError(409, 'This order can no longer be paid');
+    if (o.payment_status !== 'initiated') throw new HttpError(409, 'This payment is no longer payable');
+    if (new Date(o.expires_at) <= new Date()) throw new HttpError(410, 'This payment QR has expired');
     const body = Buffer.from(JSON.stringify({ event: 'payment.paid', order_id: orderId, txn_id: `SANDBOX${Date.now()}${orderId}`, amount: o.total_amount }));
     const result = await processPaymentEvent(JSON.parse(body.toString()));
     res.json({ result });

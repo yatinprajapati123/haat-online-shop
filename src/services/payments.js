@@ -13,7 +13,7 @@ async function processPaymentEvent(ev) {
 
   const result = await tx(async (c) => {
     const { rows: [pay] } = await c.query(
-      `SELECT p.payment_id, p.payment_status, o.order_id, o.user_id, o.order_status, o.total_amount
+      `SELECT p.payment_id, p.payment_status, p.expires_at, o.order_id, o.user_id, o.order_status, o.total_amount
          FROM payments p JOIN orders o ON o.order_id = p.order_id
         WHERE p.order_id = $1
           FOR UPDATE OF p, o`, [ev.order_id]);
@@ -23,6 +23,14 @@ async function processPaymentEvent(ev) {
     if (ev.event === 'payment.failed') {
       await c.query(`UPDATE payments SET payment_status = 'failed', webhook_verified = TRUE WHERE payment_id = $1`, [pay.payment_id]);
       return 'marked_failed';
+    }
+
+    if (pay.payment_status !== 'initiated') {
+      throw new HttpError(409, 'This payment is no longer payable');
+    }
+    if (new Date(pay.expires_at) <= new Date()) {
+      await c.query(`UPDATE payments SET payment_status = 'expired' WHERE payment_id = $1`, [pay.payment_id]);
+      throw new HttpError(410, 'This payment QR has expired');
     }
 
     if (toCents(ev.amount) !== toCents(pay.total_amount)) {

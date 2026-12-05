@@ -80,6 +80,15 @@ Razorpay, Cashfree and PhonePe each use their own payload and signature header. 
 
 `npm test` runs unit tests for signatures, UPI links, money maths and input validation.
 
+## Deploy to Render with GitHub
+
+1. Push this repository to GitHub.
+2. In Render, choose **New > Blueprint** and select the GitHub repository.
+3. Render reads `render.yaml`, creates the PostgreSQL database and web service, and prompts for `UPI_VPA`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+4. Set the live UPI webhook URL to `https://YOUR-SERVICE.onrender.com/api/webhooks/payment`.
+5. Configure the gateway to send `X-Signature: hex(HMAC-SHA256(rawBody, WEBHOOK_SECRET))` and an approved signed payload.
+6. `Dockerfile` runs migrations and seed on every container start, and `/healthz` is used for Render health checks.
+
 ## Project layout
 
 ```
